@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Focus Matrix</title>
+<meta name="theme-color" content="#1a1a1a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg: #f4f3ef;
+    --card-bg: #ffffff;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6a66;
+    --border: rgba(0,0,0,0.12);
+
+    --amber-50:#FAEEDA; --amber-600:#854F0B; --amber-800:#633806;
+    --green-50:#EAF3DE; --green-600:#3B6D11; --green-800:#27500A;
+    --coral-50:#FAECE7; --coral-600:#993C1D; --coral-800:#712B13;
+    --pink-50:#FBEAF0;  --pink-600:#993556;  --pink-800:#72243E;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15161a;
+      --card-bg:#1f2024;
+      --text-primary:#f0efe9;
+      --text-secondary:#a5a39a;
+      --border: rgba(255,255,255,0.14);
+
+      --amber-50:#412402; --amber-600:#BA7517; --amber-800:#FAC775;
+      --green-50:#173404;  --green-600:#639922; --green-800:#C0DD97;
+      --coral-50:#4A1B0C;  --coral-600:#D85A30; --coral-800:#F5C4B3;
+      --pink-50:#4B1528;   --pink-600:#D4537E;  --pink-800:#F4C0D1;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:var(--bg);
+    color:var(--text-primary);
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);
+  }
+  .app-header{
+    padding:20px 4px 12px;
+    text-align:center;
+  }
+  .app-header h1{
+    font-size:18px;
+    font-weight:600;
+    margin:0;
+  }
+  .axis-label{
+    text-align:center;
+    font-size:13px;
+    font-weight:500;
+    color:var(--text-secondary);
+    margin-bottom:8px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:20px 1fr 1fr;
+    gap:8px;
+  }
+  .col-header{
+    grid-column:2 / span 2;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-left:28px;
+  }
+  .col-header span{
+    text-align:center;
+    font-size:13px;
+    color:var(--text-secondary);
+  }
+  .row-label{
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    text-align:center;
+    font-size:13px;
+    color:var(--text-secondary);
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .quad{
+    border-radius:14px;
+    padding:12px;
+    min-height:170px;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg-tint);
+  }
+  .quad.amber{ --bg-tint:var(--amber-50); color:var(--amber-800); }
+  .quad.green{ --bg-tint:var(--green-50); color:var(--green-800); }
+  .quad.coral{ --bg-tint:var(--coral-50); color:var(--coral-800); }
+  .quad.pink{ --bg-tint:var(--pink-50); color:var(--pink-800); }
+
+  .item-row{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    margin-bottom:4px;
+  }
+  .item-text{
+    flex:1;
+    background:transparent;
+    border:none;
+    padding:5px 6px;
+    font-size:14px;
+    color:inherit;
+    font-family:inherit;
+    border-radius:6px;
+    min-width:0;
+  }
+  .item-text:focus{
+    outline:none;
+    background:rgba(255,255,255,0.5);
+  }
+  .del-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:inherit;
+    opacity:0.55;
+    padding:6px;
+    display:flex;
+    flex-shrink:0;
+    font-size:15px;
+    line-height:1;
+  }
+  .del-btn:active{opacity:1;}
+  .add-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:inherit;
+    opacity:0.7;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:6px 4px;
+    margin-top:2px;
+    font-weight:500;
+  }
+  .add-btn:active{opacity:1;}
+  .quad-label{
+    font-size:12px;
+    font-weight:600;
+    text-align:center;
+    margin-top:auto;
+    padding-top:8px;
+    opacity:0.8;
+  }
+  .bottom-labels{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+    padding:0 4px;
+    font-size:13px;
+    color:var(--text-secondary);
+    font-weight:500;
+  }
+  .reset-row{
+    text-align:center;
+    margin-top:24px;
+  }
+  .reset-btn{
+    background:none;
+    border:1px solid var(--border);
+    color:var(--text-secondary);
+    font-size:12px;
+    padding:6px 14px;
+    border-radius:20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Focus matrix</h1>
+</div>
+
+<div class="axis-label">Focus</div>
+
+<div class="grid">
+  <div></div>
+  <div class="col-header">
+    <span>Unattractive</span>
+    <span>Attractive</span>
+  </div>
+
+  <div class="row-label">Productive</div>
+  <div id="q-mustdo" class="quad amber"></div>
+  <div id="q-enjoy" class="quad green"></div>
+
+  <div class="row-label">Unproductive</div>
+  <div id="q-avoid" class="quad coral"></div>
+  <div id="q-eliminate" class="quad pink"></div>
+</div>
+
+<div class="bottom-labels">
+  <span>Reduce</span>
+  <span>Avoid</span>
+</div>
+
+<div class="reset-row">
+  <button class="reset-btn" id="resetBtn">Reset to defaults</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'focus-matrix-data-v1';
+const defaultData = {
+  mustdo: { title: 'Must to-do', items: ['Studying stats', 'Creating email workflows', 'Client calls', 'Tax paper works'] },
+  enjoy: { title: 'Enjoy', items: ['Reading', 'Writing emails', 'Creating content', 'Learning new skill'] },
+  avoid: { title: 'Reduce', items: ['Reading hateful comments', 'Deleting old posts', "Doing someone else's work"] },
+  eliminate: { title: 'Eliminate', items: ['Gaming', 'Scrolling reels', 'Watching series'] }
+};
+
+function loadData(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(defaultData));
+}
+function saveData(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+let data = loadData();
+
+const containers = {
+  mustdo: document.getElementById('q-mustdo'),
+  enjoy: document.getElementById('q-enjoy'),
+  avoid: document.getElementById('q-avoid'),
+  eliminate: document.getElementById('q-eliminate')
+};
+
+function render(key){
+  const el = containers[key];
+  const block = data[key];
+  el.innerHTML = '';
+
+  block.items.forEach((text, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+
+    const input = document.createElement('input');
+    input.className = 'item-text';
+    input.value = text;
+    input.setAttribute('aria-label', 'Item in ' + block.title);
+    input.addEventListener('change', () => {
+      data[key].items[idx] = input.value;
+      saveData();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+    });
+
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.setAttribute('aria-label', 'Delete item');
+    del.textContent = '✕';
+    del.addEventListener('click', () => {
+      data[key].items.splice(idx, 1);
+      saveData();
+      render(key);
+    });
+
+    row.appendChild(input);
+    row.appendChild(del);
+    el.appendChild(row);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-btn';
+  addBtn.innerHTML = '+ Add item';
+  addBtn.addEventListener('click', () => {
+    data[key].items.push('');
+    saveData();
+    render(key);
+    const inputs = el.querySelectorAll('.item-text');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  el.appendChild(addBtn);
+
+  const label = document.createElement('div');
+  label.className = 'quad-label';
+  label.textContent = '(' + block.title + ')';
+  el.appendChild(label);
+}
+
+Object.keys(containers).forEach(render);
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all quadrants to the original defaults? This cannot be undone.')) {
+    data = JSON.parse(JSON.stringify(defaultData));
+    saveData();
+    Object.keys(containers).forEach(render);
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
